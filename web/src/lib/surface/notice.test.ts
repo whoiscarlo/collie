@@ -219,6 +219,28 @@ describe("readAboveNotice", () => {
     }
   });
 
+  // 2026-12-23, Claude Code 2.1.357 from Homebrew: a package-manager install cannot update itself, so the
+  // row names the command to run instead. Under the survey every send was refused `unconfirmed`.
+  const PACKAGE_UPDATE_ROWS = [
+    "Update available · run brew upgrade claude-code@latest",
+    "Update available · run brew upgrade claude-code",
+    "new task? /clear to save 292.5k tokens · Update available · run brew upgrade claude-code@latest",
+  ];
+
+  it("reads the survey and the transcript question over a package manager's update row", () => {
+    for (const text of PACKAGE_UPDATE_ROWS) {
+      const row = `${" ".repeat(76)}${text}`;
+      expect(noticeOf(screen([...SURVEY, row]))?.keys.map((k) => k.key), text).toEqual(["1", "2", "3", "0"]);
+      expect(noticeOf(screen([...TRANSCRIPT, LETTER_KEYS, row]))?.keys.map((k) => k.key), text).toEqual(["y", "n", "d"]);
+    }
+  });
+
+  it("does not skip a row that only looks like a package manager's update row", () => {
+    for (const text of ["Update available · run the build", "Update available", "● Update available · run brew upgrade claude-code"]) {
+      expect(noticeOf(screen([...SURVEY, `${" ".repeat(20)}${text}`])), text).toBeNull();
+    }
+  });
+
   it("reads letter keys only under a `letters` head, and digits under it never", () => {
     expect(noticeOf(screen(["● How is Claude doing this session? (optional)", LETTER_KEYS]))).toBeNull();
     expect(noticeOf(screen([HEAD, LETTER_KEYS]))).toBeNull();

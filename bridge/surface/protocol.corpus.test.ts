@@ -370,9 +370,11 @@ describe("real screens from the fixture corpus", () => {
   // of the update item when one is, and stays there. The survey under it read as a dialog again.
   const IDLE_HINT_ROW = `${" ".repeat(40)}new task? /clear to save 292.5k tokens · ✔ Update installed · /restart to apply`;
   const IDLE_HINT_ALONE_ROW = `${" ".repeat(40)}new task? /clear to save 292.5k tokens`;
+  // 2026-12-23, Claude Code 2.1.357 from Homebrew: the row names the upgrade command instead.
+  const PACKAGE_UPDATE_ROW = `${" ".repeat(40)}Update available · run brew upgrade claude-code@latest`;
 
   test("on the rating survey over the update row: a sentence goes on one tap, with or without a blank row between", async () => {
-    for (const between of [[UPDATE_ROW], ["", UPDATE_ROW], [RESTART_COMMAND_ROW], [IDLE_HINT_ROW], [IDLE_HINT_ALONE_ROW]]) {
+    for (const between of [[UPDATE_ROW], ["", UPDATE_ROW], [RESTART_COMMAND_ROW], [IDLE_HINT_ROW], [IDLE_HINT_ALONE_ROW], [PACKAGE_UPDATE_ROW]]) {
       const { pane, send } = rig();
       pane.over = [...SURVEY_ROWS, ...between];
       const answer = await send("ok merge the five, running the crew update now");
@@ -383,7 +385,7 @@ describe("real screens from the fixture corpus", () => {
   });
 
   test("on the rating survey over the update row: a digit takes the notice path and answers the survey without Enter", async () => {
-    for (const [digit, update] of ["0", "1", "2", "3"].flatMap((d) => [UPDATE_ROW, RESTART_COMMAND_ROW, IDLE_HINT_ROW, IDLE_HINT_ALONE_ROW].map((row) => [d, row] as const))) {
+    for (const [digit, update] of ["0", "1", "2", "3"].flatMap((d) => [UPDATE_ROW, RESTART_COMMAND_ROW, IDLE_HINT_ROW, IDLE_HINT_ALONE_ROW, PACKAGE_UPDATE_ROW].map((row) => [d, row] as const))) {
       const { pane, send } = rig();
       pane.over = [...SURVEY_ROWS, update];
       const first = await send(digit);
@@ -407,7 +409,7 @@ describe("real screens from the fixture corpus", () => {
   // /clear hint and the update item every send was refused `unconfirmed` (single-key cue, modal
   // unreadable), five times in four days on one pane, walky talky deliveries among them.
   const onMac = (rows: readonly string[]) => rows.map((row) => row.replace(/^●/u, "⏺"));
-  const MAC_UPDATE_ROWS = [UPDATE_ROW, RESTART_COMMAND_ROW, IDLE_HINT_ROW, IDLE_HINT_ALONE_ROW];
+  const MAC_UPDATE_ROWS = [UPDATE_ROW, RESTART_COMMAND_ROW, IDLE_HINT_ROW, IDLE_HINT_ALONE_ROW, PACKAGE_UPDATE_ROW];
 
   test("on macOS's ⏺ rating survey: a sentence goes on one tap", async () => {
     for (const update of MAC_UPDATE_ROWS) {
